@@ -1,0 +1,24 @@
+{# Страница с подробной информацией об одной учётной записи. #}
+{% extends 'vault/base.html' %}
+
+{% block title %}{{ account.site }} — учётная запись{% endblock %}
+
+{% block content %}
+  <h1>Учётная запись</h1>
+
+  {# Все поля записи, по одному в строке. #}
+  <table>
+    <tr><th>Сайт</th><td>{{ account.site }}</td></tr>
+    <tr><th>Логин</th><td>{{ account.login }}</td></tr>
+    <tr><th>Пароль</th><td>{{ account.password }}</td></tr>
+    <tr><th>Дата создания</th><td>{{ account.created_at|date:"d.m.Y H:i" }}</td></tr>
+    <tr><th>Дата изменения пароля</th><td>{{ account.password_changed_at|date:"d.m.Y H:i" }}</td></tr>
+  </table>
+
+  <p style="margin-top: 16px;">
+    {# Кнопки действий: вернуться к списку, изменить, удалить. #}
+    <a class="btn btn-secondary" href="{% url 'account_list' %}">К списку</a>
+    <a class="btn" href="{% url 'account_edit' account.pk %}">Изменить</a>
+    <a class="btn btn-danger" href="{% url 'account_delete' account.pk %}">Удалить</a>
+  </p>
+{% endblock %}

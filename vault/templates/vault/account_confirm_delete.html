@@ -1,0 +1,20 @@
+{# Страница подтверждения удаления. Удаление происходит только по POST. #}
+{% extends 'vault/base.html' %}
+
+{% block title %}Удаление записи{% endblock %}
+
+{% block content %}
+  <h1>Удалить учётную запись?</h1>
+
+  <p>
+    Вы действительно хотите удалить запись для сайта
+    <strong>{{ account.site }}</strong> (логин <em>{{ account.login }}</em>)?
+    Это действие нельзя отменить.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Да, удалить</button>
+    <a class="btn btn-secondary" href="{% url 'account_detail' account.pk %}">Отмена</a>
+  </form>
+{% endblock %}

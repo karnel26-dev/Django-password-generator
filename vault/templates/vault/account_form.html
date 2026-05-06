@@ -1,0 +1,63 @@
+{# Универсальный шаблон формы для создания и редактирования учётной записи. #}
+{% extends 'vault/base.html' %}
+
+{# title и submit_label передаются из вью. #}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <h1>{{ title }}</h1>
+
+  {#
+    Отдельная форма с настройками сложности пароля. Она отправляется
+    методом GET — то есть просто перезагружает текущую страницу с
+    нужными параметрами в URL. Сервер генерирует пароль и подставляет
+    его в основную форму. JavaScript не нужен.
+  #}
+  <form method="get" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 16px;">
+    <strong>Параметры генерации пароля</strong>
+
+    {# Скрытое поле — флаг "сгенерировать", по нему вью понимает, что нужно
+       создать пароль (а не просто показать настройки по умолчанию). #}
+    <input type="hidden" name="generate" value="1">
+
+    <p>
+      <label for="id_length">Длина пароля (от 4 до 128)</label>
+      <input type="number" id="id_length" name="length"
+             min="4" max="128" value="{{ gen_length }}">
+    </p>
+
+    <p>
+      <label>
+        {# Чекбокс "цифры". Если был включён в прошлый раз — оставляем checked. #}
+        <input type="checkbox" name="digits" {% if gen_digits %}checked{% endif %}>
+        Использовать цифры (0–9)
+      </label>
+    </p>
+
+    <p>
+      <label>
+        <input type="checkbox" name="special" {% if gen_special %}checked{% endif %}>
+        Использовать спецсимволы (!@#$%^&amp;*()-_=+)
+      </label>
+    </p>
+
+    <button class="btn btn-secondary" type="submit">Сгенерировать</button>
+
+    {# Если только что сгенерировали пароль — покажем подсказку. #}
+    {% if generated_password %}
+      <p class="muted">
+        Сгенерирован пароль: <code>{{ generated_password }}</code>.
+        Он подставлен в поле "пароль" ниже. Нажмите
+        "{{ submit_label }}", чтобы сохранить.
+      </p>
+    {% endif %}
+  </form>
+
+  {# Основная форма создания/редактирования учётной записи. #}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">{{ submit_label }}</button>
+    <a class="btn btn-secondary" href="{% url 'account_list' %}">Отмена</a>
+  </form>
+{% endblock %}

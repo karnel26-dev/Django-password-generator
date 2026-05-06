@@ -1,0 +1,42 @@
+{# Страница со списком учётных записей. #}
+{% extends 'vault/base.html' %}
+
+{% block title %}Мои учётные записи{% endblock %}
+
+{% block content %}
+  <h1>Мои учётные записи</h1>
+
+  <p>
+    <a class="btn" href="{% url 'account_create' %}">Добавить запись</a>
+  </p>
+
+  {% if accounts %}
+    {# Таблица со всеми сохранёнными записями. #}
+    <table>
+      <thead>
+        <tr>
+          <th>Сайт</th>
+          <th>Логин</th>
+          <th>Пароль</th>
+          <th>Дата создания</th>
+          <th>Дата изменения пароля</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# Перебираем записи и выводим каждую строкой. #}
+        {% for account in accounts %}
+          <tr>
+            {# Каждая запись — ссылка на страницу с её информацией. #}
+            <td><a href="{% url 'account_detail' account.pk %}">{{ account.site }}</a></td>
+            <td>{{ account.login }}</td>
+            <td>{{ account.password }}</td>
+            <td>{{ account.created_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ account.password_changed_at|date:"d.m.Y H:i" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">У вас пока нет ни одной сохранённой записи.</p>
+  {% endif %}
+{% endblock %}
